@@ -1,0 +1,34 @@
+{
+  "name": "now-playing-mini",
+  "version": "1.0.0",
+  "description": "Always-on-top Now Playing mini player for the Spotify desktop app on Windows",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/test.js",
+    "dist": "electron-builder --win && copy /Y \"dist\\Now Playing Mini.exe\" . && rmdir /S /Q dist"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.example.nowplayingmini",
+    "productName": "Now Playing Mini",
+    "files": [
+      "src/**/*"
+    ],
+    "asarUnpack": [
+      "src/media.ps1"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "${productName}.exe",
+      "signAndEditExecutable": false
+    }
+  },
+  "allowScripts": {
+    "electron@38.8.6": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

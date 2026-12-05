@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Covers come from Apple's https servers; scripts and styles only from the app itself. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https: data:; style-src 'self'; script-src 'self'">
+  <title>Search</title>
+  <!-- Reuse the player's theme colours, fonts and button styles, then the panel's own layout. -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="search.css">
+</head>
+<body>
+  <div id="panel">
+    <div id="bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6" stroke-width="2.2"/>
+        <path d="M15 15l5 5" stroke-width="2.4"/>
+      </svg>
+      <input id="q" type="search" placeholder="Search songs…" aria-label="Search songs" maxlength="199" spellcheck="false" autofocus>
+    </div>
+    <div id="statusRow">
+      <div id="status" role="status">Type to search</div>
+      <button id="clear" hidden>Clear</button>
+    </div>
+    <ul id="list" role="listbox" aria-label="Search results"></ul>
+  </div>
+  <script src="search.js"></script>
+</body>
+</html>

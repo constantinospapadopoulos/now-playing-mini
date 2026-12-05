@@ -1,0 +1,10 @@
+# Downloaded by `npm install`
+node_modules/
+
+# Build output (`npm run dist`); the .exe is published as a GitHub Release instead
+dist/
+*.exe
+
+# Not part of this app
+.claude/
+book-recommender/

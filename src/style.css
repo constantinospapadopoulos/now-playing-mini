@@ -1,0 +1,268 @@
+/* Layout is one set of elements; the "expanded" class on <body> switches between the mini bar and the big view. */
+
+* { box-sizing: border-box; margin: 0; }
+
+/* --cover is the album's colour (set by renderer.js); registering it lets it fade smoothly between songs. */
+@property --cover { syntax: '<color>'; inherits: true; initial-value: rgb(150, 170, 255); }
+@property --cover2 { syntax: '<color>'; inherits: true; initial-value: rgb(190, 150, 255); }
+body {
+  transition: --cover 1.2s ease, --cover2 1.2s ease;
+  --accent: hsl(from var(--cover) h clamp(30, s, 65) 72);   /* soft pastel version of the cover colour */
+  --accent2: hsl(from var(--cover2) h clamp(30, s, 65) 72);
+  --soft: color-mix(in srgb, var(--accent) 35%, #b8b8c0);    /* secondary text, lightly tinted */
+}
+
+html, body {
+  height: 100%;
+  background: transparent; /* the window itself is transparent; #app draws the rounded card */
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  overflow: hidden;
+  user-select: none;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+}
+
+#app {
+  position: relative;
+  height: 90px; /* matches the window sizes in main.js: 90 collapsed, 520 expanded */
+  transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--cover) 22%, rgba(14, 14, 20, 0.9)),
+    color-mix(in srgb, var(--cover2) 22%, rgba(14, 14, 20, 0.9)));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); /* faint glassy edge */
+  isolation: isolate; /* keeps #bg (z-index -1) inside the card instead of behind it */
+  -webkit-app-region: drag; /* drag the window by its background */
+  display: grid;
+  grid-template-columns: 66px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+
+button {
+  -webkit-app-region: no-drag;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  opacity: 0.85;
+  transition: opacity 0.15s, transform 0.15s, background 0.15s;
+}
+button:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+button:active { transform: scale(0.92); }
+button:focus-visible { outline: 2px solid var(--accent); }
+svg { width: 100%; height: 100%; }
+
+/* Blurred, darkened album art behind everything; drifts slowly while music plays. */
+#bg {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(30px) brightness(0.4) saturate(1.3);
+  opacity: 0.45;
+  transition: opacity 0.3s;
+  z-index: -1;
+  animation: drift 24s ease-in-out infinite alternate paused;
+}
+body.playing #bg { animation-play-state: running; }
+@keyframes drift {
+  from { transform: scale(1.1) translate(-3%, -2%) rotate(-2deg); }
+  to   { transform: scale(1.3) translate(3%, 2%) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) { #bg { animation: none; } }
+
+#topbar { position: absolute; top: 6px; right: 8px; display: flex; gap: 2px; z-index: 2; }
+#topbar button { width: 22px; height: 22px; padding: 4px; opacity: 0.6; }
+#toggle svg { transition: transform 0.2s; }
+
+body.searching #search { opacity: 1; color: var(--accent); } /* search panel is open */
+
+#art {
+  width: 66px;
+  height: 66px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #2a2a2a;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--cover) 30%, rgba(0, 0, 0, 0.6));
+}
+#artImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+#artImg:not([src]), #artImg[src=""] { visibility: hidden; }
+
+#info { min-width: 0; align-self: end; } /* min-width:0 lets the ellipsis work inside the grid */
+#title, #artist, #album { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title { font-size: 15px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+#artist { font-size: 13px; color: var(--soft); line-height: 1.3; }
+#album { display: none; }
+
+#progress { margin-top: 6px; }
+#bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.15); }
+#fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--accent); /* gentle glow */
+  transition: width 1s linear;
+}
+#times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--soft);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Volume. Mini bar: pinned just left of the top-bar buttons (4 × 22px + gaps = 94px wide), slider slides open. */
+#volume {
+  position: absolute;
+  top: 6px;
+  right: 104px;
+  z-index: 2;
+  display: flex;
+  flex-direction: row-reverse; /* slider opens to the left of the speaker */
+  align-items: center;
+  gap: 4px;
+  border-radius: 11px;
+  transition: background 0.15s, opacity 0.12s;
+  -webkit-app-region: no-drag;
+}
+#volume:is(:hover, :focus-within) { background: rgba(14, 14, 20, 0.85); padding-left: 8px; } /* readable over the title */
+#mute { width: 22px; height: 22px; padding: 3px; opacity: 0.6; flex: none; }
+/* Icon: speaker + 0, 1 or 2 waves, or a cross when muted / unavailable. */
+#volume .cross, #volume[data-level="low"] .wave2,
+#volume:is([data-level="muted"], [data-level="none"]) :is(.wave1, .wave2) { display: none; }
+#volume:is([data-level="muted"], [data-level="none"]) .cross { display: block; }
+
+#vol {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  opacity: 0;
+  height: 3px; /* same track as the progress bar */
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2)) 0 0 / var(--vol, 0%) 100% no-repeat,
+    rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  outline: none;
+  transition: width 0.18s, opacity 0.18s;
+}
+#volume:is(:hover, :focus-within) #vol { width: 70px; opacity: 1; }
+#vol::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 6px var(--accent);
+}
+#vol:focus-visible::-webkit-slider-thumb { outline: 2px solid #fff; outline-offset: 1px; }
+#vol:disabled, #mute:disabled { opacity: 0.3; cursor: default; } /* Spotify has no sound session yet */
+#vol:disabled::-webkit-slider-thumb { background: #888; box-shadow: none; }
+
+#controls { display: flex; align-items: center; gap: 2px; align-self: end; }
+#controls button { width: 32px; height: 32px; padding: 6px; }
+/* The `hidden` attribute doesn't work on <svg>, so the button's class picks which icon shows. */
+#playPause #pauseIcon, #playPause.playing #playIcon { display: none; }
+#playPause.playing #pauseIcon { display: block; }
+#controls button.main {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  background: var(--accent);
+  color: #111;
+  opacity: 1;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+#controls button.main:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+
+#msg {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.85);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#msg.show { opacity: 1; }
+
+/* "Nothing playing" / Spotify closed: hide what doesn't apply. */
+body.noprogress #progress,
+body.idle #progress, body.idle #prev, body.idle #next, body.idle #playPause { display: none; }
+
+/* Expand/collapse: "tall" animates the card's height at once; the content fades out, swaps layout, fades in. */
+body.tall #app { height: 520px; }
+#art, #info, #controls, #topbar { transition: opacity 0.12s; }
+body.switching #volume { opacity: 0; } /* it's positioned outside #info's box, so fade it explicitly */
+body.switching #art, body.switching #info, body.switching #controls, body.switching #topbar { opacity: 0; }
+
+/* ---------- Transparent mode (tray) ----------
+   Only the controls show, over a faint white tint (--tint, from config.json) that marks the player's edges.
+   #app already fills the window exactly (100% wide, 90 / 520 px tall), so the tint covers it edge to edge. */
+
+body.transparent-mode { --soft: rgba(255, 255, 255, 0.85); } /* white secondary text instead of tinted grey */
+body.transparent-mode #app {
+  background: rgba(255, 255, 255, var(--tint, 0.06));
+  box-shadow: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); /* readable over bright or busy backgrounds */
+  transition: height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s;
+}
+body.transparent-mode.hovering #app { background: rgba(255, 255, 255, calc(var(--tint, 0.06) + 0.06)); }
+body.transparent-mode #bg { display: none; }
+body.transparent-mode #art, body.transparent-mode.expanded #art { box-shadow: none; } /* cover: opaque, rounded, no glow */
+body.transparent-mode svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+body.transparent-mode button,
+body.transparent-mode button:hover,
+body.transparent-mode #controls button.main { background: none; color: #fff; box-shadow: none; }
+body.transparent-mode #controls button.main:hover { background: none; }
+body.transparent-mode #fill { box-shadow: none; }
+
+/* ---------- Expanded view ---------- */
+
+body.expanded #app {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+  gap: 14px;
+}
+body.expanded #bg { opacity: 0.9; }
+body.expanded #toggle svg { transform: rotate(180deg); }
+body.expanded #art {
+  width: 260px;
+  height: 260px;
+  border-radius: 16px;
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--cover) 40%, rgba(0, 0, 0, 0.6));
+}
+body.expanded #info { width: 100%; text-align: center; align-self: auto; }
+body.expanded #title { font-size: 18px; }
+body.expanded #artist { font-size: 14px; margin-top: 2px; }
+body.expanded #album { display: block; font-size: 12px; color: var(--soft); opacity: 0.7; margin-top: 2px; }
+body.expanded #progress { margin-top: 14px; }
+body.expanded #bar { height: 4px; }
+body.expanded #times { font-size: 11px; }
+/* Big view: an always-visible row under the progress bar, speaker on the left. */
+body.expanded #volume { position: static; flex-direction: row; gap: 8px; margin-top: 6px; background: none; padding: 0; }
+body.expanded #volume #vol { width: auto; flex: 1; opacity: 1; height: 4px; }
+body.expanded #app { gap: 12px; } /* a little room for the volume row */
+body.expanded #controls { gap: 18px; align-self: auto; }
+body.expanded #controls button { width: 40px; height: 40px; padding: 8px; }
+body.expanded #controls button.main { width: 56px; height: 56px; padding: 14px; }
+body.expanded #msg { bottom: 12px; }

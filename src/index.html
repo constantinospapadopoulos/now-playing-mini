@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Only local files; album art arrives as data: URLs from the media helper. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; style-src 'self'; script-src 'self'">
+  <title>Now Playing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="bg"></div>
+
+    <div id="topbar">
+      <button id="settings" aria-label="Theme settings" title="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="3.34 3.34"/>
+          <circle cx="12" cy="12" r="5.5" stroke-width="2.5"/>
+        </svg>
+      </button>
+      <button id="search" aria-label="Search" title="Search songs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <circle cx="10.5" cy="10.5" r="6" stroke-width="2.2"/>
+          <path d="M15 15l5 5" stroke-width="2.4"/>
+        </svg>
+      </button>
+      <button id="toggle" aria-label="Expand or collapse" title="Expand / collapse">
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="close" aria-label="Hide to tray" title="Hide (use the tray icon to bring it back)">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div id="art"><img id="artImg" alt=""></div>
+
+    <div id="info">
+      <div id="title">Loading…</div>
+      <div id="artist"></div>
+      <div id="album"></div>
+      <div id="progress">
+        <div id="bar"><div id="fill"></div></div>
+        <div id="times"><span id="elapsed">0:00</span><span id="remaining">-0:00</span></div>
+      </div>
+      <!-- Spotify's volume. Mini bar: a speaker beside the top buttons, slider on hover. Big view: a row under the progress bar. -->
+      <div id="volume" data-level="none">
+        <button id="mute" disabled aria-label="Mute" title="Volume (scroll over the player to change it)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor" stroke="none"/>
+            <path class="wave1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>
+            <path class="wave2" d="M18 7a7 7 0 0 1 0 10"/>
+            <path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/>
+          </svg>
+        </button>
+        <input id="vol" type="range" min="0" max="100" step="1" value="0" aria-label="Spotify volume" disabled>
+      </div>
+    </div>
+
+    <div id="controls">
+      <button id="prev" aria-label="Previous">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg>
+      </button>
+      <button id="playPause" class="main" aria-label="Play">
+        <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+      </button>
+      <button id="next" aria-label="Next">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg>
+      </button>    </div>
+
+    <div id="msg" role="status"></div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
