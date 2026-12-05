@@ -9,6 +9,8 @@ Click the chevron (or double-click the background) to switch between the mini ba
 
 <sub>Screenshots show a made-up song and cover.</sub>
 
+See [CHANGELOG.md](CHANGELOG.md) for the bugs fixed along the way and how.
+
 It reads Spotify through Windows' own media controls (the same thing behind the media pop-up you see when you press a
 media key). No Spotify login, developer account or Premium needed. Windows 10/11 only.
 
