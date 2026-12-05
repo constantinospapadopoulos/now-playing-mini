@@ -3,6 +3,12 @@
 A small always-on-top window showing what the **Spotify desktop app on this PC** is playing, with Previous / Play-Pause / Next.
 Click the chevron (or double-click the background) to switch between the mini bar and the big view.
 
+| Mini bar | Expanded |
+|---|---|
+| ![The mini bar: cover, song title, artist, progress bar and playback controls](docs/screenshots/mini-player.png) | ![The expanded view: large cover, song details, progress and volume sliders, and big playback controls](docs/screenshots/expanded.png) |
+
+<sub>Screenshots show a made-up song and cover.</sub>
+
 It reads Spotify through Windows' own media controls (the same thing behind the media pop-up you see when you press a
 media key). No Spotify login, developer account or Premium needed. Windows 10/11 only.
 
