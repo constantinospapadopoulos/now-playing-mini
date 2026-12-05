@@ -1,8 +1,13 @@
-# Bug fixes
+# Changelog
 
-Notable bugs found while building Now Playing Mini, what caused them, and how they were fixed.
+## v1.0.0
 
-## Album art
+First release. Below are the notable bugs found while building it, what caused them, and how they were fixed,
+followed by edge cases that were handled up front.
+
+### Bug fixes
+
+#### Album art
 
 **Cover showed as a blank square**
 - *Cause:* Windows hands over the cover as a WinRT stream. PowerShell couldn't pick the right `AsStreamForRead` overload for that type on its own, so reading the image failed silently.
@@ -16,7 +21,7 @@ Notable bugs found while building Now Playing Mini, what caused them, and how th
 - *Cause:* Spotify may not have the new cover ready yet, and the empty result was cached for the whole song.
 - *Fix:* only successful reads are cached, so the next poll picks the cover up.
 
-## Playback controls
+#### Playback controls
 
 **Play and pause icons both visible at once**
 - *Cause:* the `hidden` attribute has no effect on `<svg>` elements.
@@ -26,7 +31,7 @@ Notable bugs found while building Now Playing Mini, what caused them, and how th
 - *Cause:* a status poll already in flight came back with the old state and flipped the icon back for a moment.
 - *Fix:* the icon updates immediately on click. A sequence counter discards replies to older polls, and polls are ignored for one second while Windows catches up.
 
-## Window
+#### Window
 
 **Choppy expand/collapse animation**
 - *Cause:* resizing a transparent window frame by frame is slow on Windows.
@@ -48,35 +53,19 @@ Notable bugs found while building Now Playing Mini, what caused them, and how th
 - *Cause:* a normal `show()` activates the window, which can make games minimize or ignore input.
 - *Fix:* the window is always shown with `showInactive()`, and a tray **Game mode** makes it non-focusable while buttons still respond to clicks.
 
-## Search panel
-
-**Clicking the search button while the panel was open reopened it**
-- *Cause:* the click first blurred, and so closed, the panel; the same click then opened it again.
-- *Fix:* the panel isn't reopened within 300 ms of closing.
+#### Search panel
 
 **Search panel opened behind games**
 - *Cause:* it used a lower always-on-top level than the player.
 - *Fix:* it uses the same level as the player.
 
-**"Clear" button for recent searches never hid**
-- *Cause:* the shared button style sets `display: grid`, which overrides the `[hidden]` attribute.
-- *Fix:* an explicit `#clear[hidden] { display: none; }` rule.
-
-## Volume
+#### Volume
 
 **Slider jumped back while dragging**
 - *Cause:* the regular status poll carried the old volume level while the new one was still being applied.
 - *Fix:* polls don't move the slider for one second after a change.
 
-**Dragging could restart the media helper**
-- *Cause:* a drag fires dozens of changes per second, and the helper is restarted when too many requests pile up.
-- *Fix:* only one volume change is in flight at a time, always the newest value, sent about every 50 ms.
-
-**Errors when Spotify hadn't played anything yet**
-- *Cause:* Spotify only gets a Windows audio session once it plays something.
-- *Fix:* the helper returns `null` instead of an error, and the slider shows as disabled until a session exists.
-
-## Transparent mode
+#### Transparent mode
 
 **Faint outline around the window**
 - *Cause:* the operating system's window shadow showed as an outline around the transparent window.
@@ -90,8 +79,28 @@ Notable bugs found while building Now Playing Mini, what caused them, and how th
 - *Cause:* the tinted grey used for artist and time labels blended into light backgrounds.
 - *Fix:* those labels switch to white with a soft text shadow in transparent mode.
 
-## Project
+#### Project
 
 **Player and search panel failed to load after moving the code into `src/`**
 - *Cause:* `loadFile('index.html')` resolves against the app's root folder, not the script's folder.
 - *Fix:* both windows load their pages with `path.join(__dirname, ...)`.
+
+### Edge cases handled
+
+These were guarded against while the features were built, before they could cause a problem.
+
+**Search button reopening the panel on the same click**
+- *Risk:* clicking the search button while the panel is open first blurs, and so closes, the panel; the same click would then open it again.
+- *Handling:* the panel isn't reopened within 300 ms of closing.
+
+**"Clear" button for recent searches not hiding**
+- *Risk:* the shared button style sets `display: grid`, which overrides the `[hidden]` attribute.
+- *Handling:* an explicit `#clear[hidden] { display: none; }` rule.
+
+**Volume drag overloading the media helper**
+- *Risk:* a drag fires dozens of changes per second, and the helper is restarted when too many requests pile up.
+- *Handling:* only one volume change is in flight at a time, always the newest value, sent about every 50 ms.
+
+**Volume before Spotify has played anything**
+- *Risk:* Spotify only gets a Windows audio session once it plays something, so there's no volume to read or set yet.
+- *Handling:* the helper returns `null` instead of an error, and the slider shows as disabled until a session exists.
